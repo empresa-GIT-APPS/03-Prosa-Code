@@ -1,0 +1,108 @@
+package prosacode;
+
+import java.util.*;
+
+/** Regras em memória desta etapa, sem dependências externas. */
+final class Livraria {
+    private final Map<Integer, Livro> livros = new LinkedHashMap<>();
+    private int proxLivro = 1;
+
+    static final class Livro {
+        final int id;
+        final String titulo;
+        Livro(int id, String titulo) { this.id = id; this.titulo = titulo; }
+    }
+
+    private int cadastrar(String titulo) {
+        int id = proxLivro++;
+        livros.put(id, new Livro(id, titulo));
+        return id;
+    }
+
+    private Livro livro(String id) {
+        var l = livros.get(positivo(id));
+        if (l == null) throw new IllegalArgumentException("Livro não encontrado.");
+        return l;
+    }
+
+    private String listar(java.util.function.Predicate<Livro> filtro) {
+        var out = new StringJoiner("\n");
+        for (var l : livros.values()) if (filtro.test(l)) out.add(descrever(l));
+        return out.length() == 0 ? "Nenhum livro." : out.toString();
+    }
+
+    private static String campo(String[] p, int i) {
+        if (p.length <= i || p[i].isBlank()) throw new IllegalArgumentException("Confira os campos. Digite ajuda.");
+        return p[i].strip();
+    }
+
+    private static int positivo(String s) {
+        int n = Integer.parseInt(s);
+        if (n < 1) throw new IllegalArgumentException("Informe um inteiro maior que zero.");
+        return n;
+    }
+
+    private static String normal(String s) {
+        return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC)
+                .strip().replaceAll("(?U)\\s+", " ").toLowerCase(Locale.ROOT);
+    }
+    private final Map<Integer, String> autores = new HashMap<>();
+    private String autor(Livro l) { return autores.getOrDefault(l.id, "Autor não informado"); }
+    private final Map<Integer, String> categorias = new HashMap<>();
+    private String categoria(Livro l) { return categorias.getOrDefault(l.id, "Outros"); }
+    private String buscar(String termo) {
+        return listar(l -> normal(l.titulo + " " + autor(l) + " " + categoria(l)).contains(normal(termo)));
+    }
+    private final Set<String> lojas = new LinkedHashSet<>();
+    private final Map<Integer, String> ofertas = new HashMap<>();
+    private String loja(Livro l) { return ofertas.getOrDefault(l.id, "Sem loja"); }
+    private String lojaValida(String nome) {
+        if (!lojas.contains(nome)) throw new IllegalArgumentException("Cadastre a loja primeiro.");
+        return nome;
+    }
+    private final Map<Integer, Integer> estoques = new HashMap<>();
+    private final Map<Integer, Long> precos = new HashMap<>();
+    private int estoque(Livro l) { return estoques.getOrDefault(l.id, 0); }
+    private long preco(Livro l) { return precos.getOrDefault(l.id, 0L); }
+    private long centavos(String texto) {
+        var valor = new java.math.BigDecimal(texto.replace(',', '.'));
+        if (valor.signum() < 0 || valor.compareTo(new java.math.BigDecimal("999999.99")) > 0)
+            throw new IllegalArgumentException("Preço fora do limite.");
+        return valor.movePointRight(2).longValueExact();
+    }
+    private String moeda(long valor) { return "R$ " + java.math.BigDecimal.valueOf(valor, 2).toPlainString().replace('.', ','); }
+
+    private String descrever(Livro l) { return l.id + " · " + l.titulo + " · " + autor(l) + " · " + categoria(l) + " · " + loja(l) + " · " + moeda(preco(l)) + " · " + estoque(l) + " unid."; }
+
+    static final List<String> COMANDOS = List.of(
+            "livro;título",
+            "listar",
+            "autor;id;nome",
+            "categoria;id;nome",
+            "buscar;termo",
+            "loja;nome",
+            "oferta;id;loja",
+            "estoque;id;loja;quantidade;preço");
+
+    String executar(String linha) {
+        String[] p = linha.split(";", -1);
+        try {
+            return switch (campo(p, 0).toLowerCase(Locale.ROOT)) {
+                case "ajuda" -> String.join("\n", COMANDOS) + "\nsair";
+                case "livro" -> "Livro #" + cadastrar(campo(p, 1));
+                case "listar" -> listar(l -> true);
+                case "autor" -> { autores.put(livro(campo(p, 1)).id, campo(p, 2)); yield "Autor salvo."; }
+                case "categoria" -> { categorias.put(livro(campo(p, 1)).id, campo(p, 2)); yield "Categoria salva."; }
+                case "buscar" -> buscar(campo(p, 1));
+                case "loja" -> lojas.add(campo(p, 1)) ? "Loja cadastrada." : "Loja já existe.";
+                case "oferta" -> { int id = livro(campo(p, 1)).id; if (ofertas.putIfAbsent(id, lojaValida(campo(p, 2))) != null) yield "O livro já está vinculado a uma loja."; yield "Oferta vinculada."; }
+                case "estoque" -> { var l = livro(campo(p, 1)); if (!loja(l).equals(lojaValida(campo(p, 2)))) yield "Oferta de outra loja."; int q = Integer.parseInt(campo(p, 3)); if (q < 0) yield "Estoque não pode ser negativo."; long valor = centavos(campo(p, 4)); estoques.put(l.id, q); precos.put(l.id, valor); yield "Oferta atualizada."; }
+                default -> "Comando desconhecido. Digite ajuda.";
+            };
+        } catch (NumberFormatException | ArithmeticException e) {
+            return "Confira os valores numéricos.";
+        } catch (IllegalArgumentException e) {
+            return e.getMessage();
+        }
+    }
+}
