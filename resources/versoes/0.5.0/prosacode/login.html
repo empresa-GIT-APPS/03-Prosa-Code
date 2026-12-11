@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Prosa Code – Login do comprador</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<style>
+@font-face{font-family:"Press Start 2P";src:url("visual/PressStart2P-Regular.ttf") format("truetype");font-display:swap}
+:root{--c1:#27081D;--c2:#47232C;--c3:#66997B;--c4:#A4CA8B;--c5:#D2E7AA;--w:#FFFFFF;--font:'Press Start 2P','Courier New',monospace;color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);overflow:hidden;color:var(--c1);image-rendering:pixelated;
+  background:linear-gradient(#66997B 0%,#66997B 25%,#85B181 25%,#85B181 50%,#A4CA8B 50%,#A4CA8B 75%,#D2E7AA 75%,#D2E7AA 100%)}
+.scene{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden}
+.cloud{position:absolute;left:0;background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated;transform:translateX(-340px);animation:drift linear infinite;will-change:transform}
+@keyframes drift{to{transform:translateX(calc(100vw + 340px))}}
+.layer{position:absolute;left:-60px;right:-60px;bottom:0;background-repeat:repeat-x;background-position:0 100%;image-rendering:pixelated;transform-origin:50% 100%;animation:scroll linear infinite,sway steps(8) infinite alternate}
+@keyframes scroll{to{background-position:calc(var(--tile) * -1) 100%}}
+@keyframes sway{from{transform:skewX(calc(var(--amp) * -1))}to{transform:skewX(var(--amp))}}
+.content{position:relative;z-index:5;height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:24px 20px 150px}
+.logo{margin-top:auto;font-weight:normal;color:var(--w);line-height:1.25;font-size:24px;font-size:clamp(18px,4vw,28px);text-align:center;text-shadow:3px 3px 0 var(--c1),6px 6px 0 var(--c3);margin-bottom:26px}
+.logo span{color:var(--c2);text-shadow:3px 3px 0 var(--w),6px 6px 0 var(--c3)}
+.box{margin-bottom:auto;width:100%;max-width:460px;background:var(--w);border:4px solid var(--c1);box-shadow:inset -4px -4px 0 var(--c5),8px 8px 0 var(--c1)}
+.bh{padding:20px 20px 0}
+h1{font-size:12px;font-weight:normal;line-height:1.6}
+.lead{font-size:8px;line-height:2;color:var(--c2);margin:10px 0 18px}
+.tabs{display:flex;gap:8px;padding:0 20px;border-bottom:4px solid var(--c1)}
+.tab{font-family:var(--font);font-size:8px;text-transform:uppercase;color:var(--c1);background:var(--c5);border:4px solid var(--c1);border-bottom:0;padding:12px 14px;cursor:pointer;margin-bottom:-4px;position:relative;top:4px;transition:transform .1s steps(2)}
+.tab[aria-selected="true"]{background:var(--w);top:4px;padding-bottom:16px;border-bottom:4px solid var(--w)}
+.tab:hover{background:var(--c4)}
+.tab:focus-visible,.btn:focus-visible,input:focus-visible,.back:focus-visible{outline:4px solid var(--c3);outline-offset:2px}
+form{display:flex;flex-direction:column;gap:16px;padding:22px 20px 20px}
+form[hidden]{display:none}
+label{display:flex;flex-direction:column;gap:9px;font-size:8px;color:var(--c2)}
+input{height:46px;border:4px solid var(--c1);background:var(--w);color:var(--c1);font-family:var(--font);font-size:9px;padding:0 12px;width:100%;min-width:0}
+input::placeholder{color:var(--c3)}
+input[aria-invalid="true"]{border-color:var(--c2);background:var(--c5)}
+.btn{display:block;width:100%;padding:16px 10px;background:var(--c4);color:var(--c1);font-family:var(--font);font-size:9px;text-transform:uppercase;border:4px solid var(--c1);cursor:pointer;
+  box-shadow:inset -4px -4px 0 var(--c3),5px 5px 0 var(--c1);transition:transform .1s steps(2)}
+.btn:hover{background:var(--c5);transform:translate(3px,3px);box-shadow:inset -4px -4px 0 var(--c4),2px 2px 0 var(--c1)}
+.btn:active{transform:translate(5px,5px);box-shadow:none}
+.msg{min-height:14px;font-size:8px;line-height:1.8;color:var(--c2)}
+.msg.err{color:#47232C;border-left:6px solid var(--c1);padding-left:10px}
+.msg.ok{color:var(--c1);border-left:6px solid var(--c3);padding-left:10px}
+.bf{padding:0 20px 20px}
+.back{display:inline-block;font-family:var(--font);font-size:8px;text-transform:uppercase;text-decoration:none;color:var(--c1);background:var(--w);border:4px solid var(--c1);padding:12px 14px;box-shadow:inset -3px -3px 0 var(--c5),4px 4px 0 var(--c1);transition:transform .1s steps(2)}
+.back:hover{background:var(--c5);transform:translate(2px,2px);box-shadow:inset -3px -3px 0 var(--c4),2px 2px 0 var(--c1)}
+@media (max-width:600px){.content{padding-bottom:130px}}
+@media (prefers-reduced-motion:reduce){.cloud,.layer{animation:none}.cloud{transform:none;left:10%}}
+.box,.logo{flex-shrink:0}.tab+.tab{margin-left:8px}.tabs,form,label{gap:0}form>*+*{margin-top:16px}label input{margin-top:9px}
+</style>
+</head>
+<body>
+<div class="scene" id="scene"></div>
+<main class="content">
+  <div class="logo">PROSA <span>CODE</span></div>
+  <section class="box" aria-labelledby="ttl">
+    <div class="bh">
+      <h1 id="ttl">ÁREA DO COMPRADOR</h1>
+      <p class="lead" id="lead">Entre com e-mail e senha para comprar nas lojas.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Acesso">
+      <button class="tab" role="tab" id="t1" aria-selected="true" aria-controls="f1">Entrar</button>
+      <button class="tab" role="tab" id="t2" aria-selected="false" aria-controls="f2" tabindex="-1">Criar conta</button>
+    </div>
+    <form id="f1" role="tabpanel" aria-labelledby="t1" novalidate>
+      <label>E-mail<input id="le" type="email" autocomplete="email" placeholder="Seu e-mail"></label>
+      <label>Senha<input id="ls" type="password" autocomplete="current-password" placeholder="Sua senha"></label>
+      <div class="msg" id="m1" role="alert"></div>
+      <button class="btn" type="submit">Entrar e comprar →</button>
+    </form>
+    <form id="f2" role="tabpanel" aria-labelledby="t2" hidden novalidate>
+      <label>Nome<input id="cn" autocomplete="name" maxlength="40" placeholder="Seu nome"></label>
+      <label>E-mail<input id="ce" type="email" autocomplete="email" placeholder="Seu e-mail"></label>
+      <label>Senha<input id="cs" type="password" autocomplete="new-password" placeholder="Mínimo de 6 caracteres"></label>
+      <label>Confirmar senha<input id="cc" type="password" autocomplete="new-password" placeholder="Repita a senha"></label>
+      <div class="msg" id="m2" role="alert"></div>
+      <button class="btn" type="submit">Criar conta e comprar →</button>
+    </form>
+    <div class="bf"><a class="back" href="#menu" id="back">Voltar ao menu</a></div>
+  </section>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+/* ===== abas e formulários ===== */
+var LEAD=["Entre com e-mail e senha para comprar nas lojas.","Crie sua conta para comprar nas lojas."];
+function tab(n){[1,2].forEach(function(i){var on=i===n;$("t"+i).setAttribute("aria-selected",on);$("t"+i).tabIndex=on?0:-1;$("f"+i).hidden=!on});
+ $("lead").textContent=LEAD[n-1];$("m1").textContent=$("m2").textContent=""}
+$("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};
+document.querySelector(".tabs").onkeydown=function(e){if(e.key==="ArrowRight"){tab(2);$("t2").focus()}else if(e.key==="ArrowLeft"){tab(1);$("t1").focus()}};
+function say(id,t,ok){var m=$(id);m.className="msg "+(ok?"ok":"err");m.textContent=t}
+function bad(ids){["le","ls","cn","ce","cs","cc"].forEach(function(i){if($(i))$(i).removeAttribute("aria-invalid")});ids.forEach(function(i){$(i).setAttribute("aria-invalid","true")});if(ids.length)$(ids[0]).focus()}
+var loja=false;
+function iniciar(vendedor){loja=vendedor;if(!loja)return;
+ document.title="Prosa Code – Login do vendedor";$("ttl").textContent="ÁREA DO VENDEDOR";
+ LEAD=["Entre com o nome da loja e a senha para gerenciar o estoque.","Cadastre sua loja para vender livros."];
+ $("f1").querySelector("label").firstChild.nodeValue="Nome da loja ou login";$("le").type="text";$("le").autocomplete="username";$("le").placeholder="Nome da loja ou login";
+ $("f2").querySelector("label").firstChild.nodeValue="Nome da loja";$("cn").placeholder="Nome da loja";$("ce").parentNode.remove();
+ $("f1").querySelector(".btn").textContent="Entrar no painel →";$("f2").querySelector(".btn").textContent="Cadastrar loja →";$("t2").textContent="Nova loja";tab(1);
+}
+var RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+$("f1").onsubmit=function(e){e.preventDefault();var m=$("le").value.trim(),s=$("ls").value;
+ if(loja?!m:!RE.test(m)){bad(["le"]);say("m1",loja?"Digite o nome da loja ou login.":"Digite um e-mail válido.");return}
+ if(!s){bad(["ls"]);say("m1","Digite sua senha.");return}
+ bad([]);var erro=prosa.entrar(m,s);if(erro)say("m1",erro);};
+$("f2").onsubmit=function(e){e.preventDefault();var n=$("cn").value.trim(),m=loja?"":$("ce").value.trim(),s=$("cs").value,c=$("cc").value;
+ if(!n){bad(["cn"]);say("m2","Digite seu nome.");return}
+ if(!loja&&!RE.test(m)){bad(["ce"]);say("m2","Digite um e-mail válido.");return}
+ if(s.length<6){bad(["cs"]);say("m2","A senha precisa ter pelo menos 6 caracteres.");return}
+ if(s!==c){bad(["cc"]);say("m2","As senhas não são iguais.");return}
+ bad([]);var erro=prosa.cadastrar(n,m,s,c);if(erro)say("m2",erro);};
+$("back").onclick=function(e){e.preventDefault();prosa.voltar()};
+
+/* ===== cenário animado (igual à tela inicial) ===== */
+var PX=8,scene=$("scene");
+function rng(s){return function(){s=(s*16807)%2147483647;return (s-1)/2147483646}}
+var shapes=[[[3,0,4],[1,1,9],[0,2,12],[0,3,12]],[[2,0,3],[6,0,3],[0,1,12],[0,2,13],[1,3,11]],[[4,0,5],[1,1,12],[0,2,14],[0,3,14]]];
+function cloud(rows){var W=0,H=rows.length+1;rows.forEach(function(r){W=Math.max(W,r[0]+r[2])});
+ var c=document.createElement("canvas");c.width=W;c.height=H;var g=c.getContext("2d");
+ rows.forEach(function(r,i){var last=i===rows.length-1;g.fillStyle="#FFFFFF";g.fillRect(r[0],i,r[2],1);
+  if(last){g.fillStyle="#D2E7AA";g.fillRect(r[0],i,r[2],1);g.fillStyle="#FFFFFF";g.fillRect(r[0]+1,i,r[2]-4,1)}});
+ return{url:c.toDataURL(),w:W*20,h:H*20}}
+var cl=shapes.map(cloud),tops=[4,14,26,8,20,34,12,30],dur=[70,95,60,110,80,100,85,65];
+for(var i=0;i<8;i++){var s=cl[i%3],d=document.createElement("div");d.className="cloud";
+ d.style.cssText="top:"+tops[i]+"%;width:"+s.w+"px;height:"+s.h+"px;background-image:url("+s.url+");animation-duration:"+dur[i]+"s;animation-delay:-"+(i*dur[i]/8.3)+"s";scene.appendChild(d)}
+function bush(o){var W=o.cells,H=o.h,r=rng(o.seed),c=document.createElement("canvas");c.width=W;c.height=H;var g=c.getContext("2d"),f=new Uint8Array(W*H);
+ function set(x,y){x=((x%W)+W)%W;if(y>=0&&y<H)f[y*W+x]=1}
+ for(var k=0;k<o.n;k++){var cx=Math.floor(r()*W),rad=o.rmin+Math.floor(r()*(o.rmax-o.rmin)),cy=H-o.base-Math.floor(rad*.2);
+  for(var y=cy-rad;y<=cy+rad;y++)for(var x=cx-rad;x<=cx+rad;x++)if((x-cx)*(x-cx)+(y-cy)*(y-cy)<=rad*rad)set(x,y)}
+ for(var b=0;b<o.blades;b++){var bx=Math.floor(r()*W),bh=o.bmin+Math.floor(r()*(o.bmax-o.bmin)),ln=r()<.5?-1:1,by=H-o.base;
+  for(var j=0;j<bh;j++){var off=Math.floor(j*j/(bh*2.2))*ln;set(bx+off,by-j);if(j<bh*.6)set(bx+off+1,by-j)}}
+ for(y=H-o.base;y<H;y++)for(x=0;x<W;x++)f[y*W+x]=1;
+ for(y=0;y<H;y++)for(x=0;x<W;x++){if(!f[y*W+x])continue;var tp=y===0||!f[(y-1)*W+x];
+  g.fillStyle=tp?o.hi:((x*7+y*3)%11===0?o.hi:o.col);if(y>=H-o.base)g.fillStyle=o.ground;if(y===H-o.base&&!tp)g.fillStyle=o.hi;g.fillRect(x,y,1,1)}
+ return c.toDataURL()}
+[{cells:96,h:36,base:3,n:11,rmin:7,rmax:12,blades:45,bmin:16,bmax:32,seed:11,col:"#66997B",hi:"#A4CA8B",ground:"#66997B",t:80,s:5,sd:0,amp:2},
+ {cells:96,h:30,base:3,n:13,rmin:6,rmax:10,blades:55,bmin:14,bmax:26,seed:23,col:"#4D7F63",hi:"#85B181",ground:"#4D7F63",t:42,s:4,sd:1.3,amp:3.5},
+ {cells:96,h:24,base:3,n:15,rmin:5,rmax:8,blades:65,bmin:10,bmax:20,seed:37,col:"#2F5C45",hi:"#66997B",ground:"#47232C",t:20,s:3,sd:2.1,amp:5}].forEach(function(o){
+ var d=document.createElement("div"),tile=o.cells*PX;d.className="layer";
+ d.style.cssText="height:"+(o.h*PX)+"px;background-image:url("+bush(o)+");background-size:"+tile+"px "+(o.h*PX)+"px;--tile:"+tile+"px;--amp:"+o.amp+"deg;animation-duration:"+o.t+"s,"+o.s+"s;animation-delay:0s,-"+o.sd+"s";scene.appendChild(d)});
+</script>
+</body>
+</html>
