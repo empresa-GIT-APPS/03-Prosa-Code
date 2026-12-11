@@ -1,0 +1,75 @@
+package prosacode;
+
+import java.util.*;
+
+/** Regras em memória desta etapa, sem dependências externas. */
+final class Livraria {
+    private final Map<Integer, Livro> livros = new LinkedHashMap<>();
+    private int proxLivro = 1;
+
+    static final class Livro {
+        final int id;
+        final String titulo;
+        Livro(int id, String titulo) { this.id = id; this.titulo = titulo; }
+    }
+
+    private int cadastrar(String titulo) {
+        int id = proxLivro++;
+        livros.put(id, new Livro(id, titulo));
+        return id;
+    }
+
+    private Livro livro(String id) {
+        var l = livros.get(positivo(id));
+        if (l == null) throw new IllegalArgumentException("Livro não encontrado.");
+        return l;
+    }
+
+    private String listar(java.util.function.Predicate<Livro> filtro) {
+        var out = new StringJoiner("\n");
+        for (var l : livros.values()) if (filtro.test(l)) out.add(descrever(l));
+        return out.length() == 0 ? "Nenhum livro." : out.toString();
+    }
+
+    private static String campo(String[] p, int i) {
+        if (p.length <= i || p[i].isBlank()) throw new IllegalArgumentException("Confira os campos. Digite ajuda.");
+        return p[i].strip();
+    }
+
+    private static int positivo(String s) {
+        int n = Integer.parseInt(s);
+        if (n < 1) throw new IllegalArgumentException("Informe um inteiro maior que zero.");
+        return n;
+    }
+
+    private static String normal(String s) {
+        return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC)
+                .strip().replaceAll("(?U)\\s+", " ").toLowerCase(Locale.ROOT);
+    }
+    private final Map<Integer, String> autores = new HashMap<>();
+    private String autor(Livro l) { return autores.getOrDefault(l.id, "Autor não informado"); }
+
+    private String descrever(Livro l) { return l.id + " · " + l.titulo + " · " + autor(l); }
+
+    static final List<String> COMANDOS = List.of(
+            "livro;título",
+            "listar",
+            "autor;id;nome");
+
+    String executar(String linha) {
+        String[] p = linha.split(";", -1);
+        try {
+            return switch (campo(p, 0).toLowerCase(Locale.ROOT)) {
+                case "ajuda" -> String.join("\n", COMANDOS) + "\nsair";
+                case "livro" -> "Livro #" + cadastrar(campo(p, 1));
+                case "listar" -> listar(l -> true);
+                case "autor" -> { autores.put(livro(campo(p, 1)).id, campo(p, 2)); yield "Autor salvo."; }
+                default -> "Comando desconhecido. Digite ajuda.";
+            };
+        } catch (NumberFormatException | ArithmeticException e) {
+            return "Confira os valores numéricos.";
+        } catch (IllegalArgumentException e) {
+            return e.getMessage();
+        }
+    }
+}
