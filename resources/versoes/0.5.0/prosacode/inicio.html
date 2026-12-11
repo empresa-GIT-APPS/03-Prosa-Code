@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prosa Code</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<style>
+@font-face{font-family:"Press Start 2P";src:url("visual/PressStart2P-Regular.ttf") format("truetype");font-display:swap}
+:root{
+  --c1:#27081D; --c2:#47232C; --c3:#66997B; --c4:#A4CA8B; --c5:#D2E7AA; --w:#FFFFFF;
+  --font:'Press Start 2P','Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font);overflow:hidden;
+  background:linear-gradient(#66997B 0%,#66997B 25%,#85B181 25%,#85B181 50%,#A4CA8B 50%,#A4CA8B 75%,#D2E7AA 75%,#D2E7AA 100%);
+  image-rendering:pixelated;
+}
+.scene{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden}
+.cloud{position:absolute;left:0;background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated;
+  transform:translateX(-340px);animation:drift linear infinite;will-change:transform}
+@keyframes drift{to{transform:translateX(calc(100vw + 340px))}}
+.layer{position:absolute;left:-60px;right:-60px;bottom:0;background-repeat:repeat-x;background-position:0 100%;image-rendering:pixelated;
+  transform-origin:50% 100%;animation:scroll linear infinite,sway steps(8) infinite alternate}
+@keyframes scroll{to{background-position:calc(var(--tile) * -1) 100%}}
+@keyframes sway{from{transform:skewX(calc(var(--amp) * -1))}to{transform:skewX(var(--amp))}}
+.content{
+  position:relative;z-index:5;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));
+  text-align:center;
+}
+h1{
+  font-weight:normal;color:var(--w);line-height:1.25;font-size:48px;font-size:clamp(30px,8vw,72px);
+  text-shadow:4px 4px 0 var(--c1),8px 8px 0 var(--c3);
+  animation:float 2.4s steps(2) infinite;
+}
+@keyframes float{50%{transform:translateY(-6px)}}
+h1 .code{color:#47232C;text-shadow:4px 4px 0 var(--w),8px 8px 0 var(--c3)}
+.tag{margin:26px 0 30px;font-size:9px;font-size:clamp(8px,1.6vw,11px);line-height:2;color:var(--w);text-shadow:2px 2px 0 var(--c1)}
+.sub{font-size:10px;color:var(--w);text-shadow:2px 2px 0 var(--c1);margin-bottom:14px}
+.blink{animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.btns{display:flex;flex-direction:column;width:100%;max-width:380px}
+.btn{
+  display:block;padding:18px 10px;background:var(--w);color:var(--c1);
+  font-family:var(--font);font-size:10px;text-decoration:none;text-transform:uppercase;
+  border:4px solid var(--c1);
+  box-shadow:inset -4px -4px 0 var(--c5),6px 6px 0 var(--c1);
+  transition:transform .1s steps(2);
+}
+.btn.sell{margin-top:16px;box-shadow:inset -4px -4px 0 var(--c4),6px 6px 0 var(--c2)}
+.btn:hover,.btn:focus-visible{background:var(--c5);transform:translate(3px,3px);outline:4px solid var(--w);outline-offset:3px;box-shadow:inset -4px -4px 0 var(--c4),3px 3px 0 var(--c1)}
+.btn:active{transform:translate(6px,6px);box-shadow:none}
+@media (max-width:600px){.content{padding-bottom:clamp(24px,calc(100vh - 410px),260px)}}
+@media (prefers-reduced-motion:reduce){.cloud,.layer,h1,.blink{animation:none}.cloud{transform:none;left:10%}}
+@media(max-height:410px){.content{height:100%;overflow:auto;justify-content:flex-start;padding:10px 20px 14px}h1{font-size:28px}.tag{margin:8px 0}.sub{margin-bottom:8px}.btn{padding:8px}.btn.sell{margin-top:8px}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene"></div>
+<main class="content">
+  <h1>PROSA<br><span class="code">CODE</span></h1>
+  <p class="tag">Onde grandes histórias<br>encontram novos leitores.</p>
+  <p class="sub">Escolha seu perfil<span class="blink"> _</span></p>
+  <div class="btns">
+    <a class="btn buy" href="#comprador">Entrar como comprador</a>
+    <a class="btn sell" href="#vendedor">Entrar como vendedor</a>
+  </div>
+</main>
+<script>
+function iniciar(){document.querySelectorAll('.btn').forEach(function(a){a.onclick=function(e){e.preventDefault();prosa.acesso(a.classList.contains('sell'))}})}
+var PX=8, scene=document.getElementById("scene");
+function rng(s){return function(){s=(s*16807)%2147483647;return (s-1)/2147483646}}
+
+/* nuvens */
+var shapes=[
+ [[3,0,4],[1,1,9],[0,2,12],[0,3,12]],
+ [[2,0,3],[6,0,3],[0,1,12],[0,2,13],[1,3,11]],
+ [[4,0,5],[1,1,12],[0,2,14],[0,3,14]]
+];
+function cloud(rows){
+  var W=0,H=rows.length+1;rows.forEach(function(r){W=Math.max(W,r[0]+r[2])});
+  var c=document.createElement("canvas");c.width=W;c.height=H;var g=c.getContext("2d");
+  rows.forEach(function(r,i){
+    var last=i===rows.length-1;
+    g.fillStyle="#FFFFFF";g.fillRect(r[0],i,r[2],1);
+    if(last){g.fillStyle="#D2E7AA";g.fillRect(r[0],i,r[2],1);g.fillStyle="#FFFFFF";g.fillRect(r[0]+1,i,r[2]-4,1)}
+  });
+  return {url:c.toDataURL(),w:W*20,h:H*20};
+}
+var cl=shapes.map(cloud),tops=[4,14,26,8,20,34,12,30],dur=[70,95,60,110,80,100,85,65];
+for(var i=0;i<8;i++){
+  var s=cl[i%3],d=document.createElement("div");d.className="cloud";
+  d.style.cssText="top:"+tops[i]+"%;width:"+s.w+"px;height:"+s.h+"px;background-image:url("+s.url+");animation-duration:"+dur[i]+"s;animation-delay:-"+(i*dur[i]/8.3)+"s";
+  scene.appendChild(d);
+}
+
+/* matagal */
+function bush(opt){
+  var W=opt.cells,H=opt.h,r=rng(opt.seed);
+  var c=document.createElement("canvas");c.width=W;c.height=H;var g=c.getContext("2d");
+  var fill=new Uint8Array(W*H);
+  function set(x,y){x=((x%W)+W)%W;if(y>=0&&y<H)fill[y*W+x]=1}
+  for(var k=0;k<opt.n;k++){
+    var cx=Math.floor(r()*W),rad=opt.rmin+Math.floor(r()*(opt.rmax-opt.rmin)),cy=H-opt.base-Math.floor(rad*.2);
+    for(var y=cy-rad;y<=cy+rad;y++)for(var x=cx-rad;x<=cx+rad;x++)
+      if((x-cx)*(x-cx)+(y-cy)*(y-cy)<=rad*rad)set(x,y);
+  }
+  for(var b=0;b<opt.blades;b++){
+    var bx=Math.floor(r()*W),bh=opt.bmin+Math.floor(r()*(opt.bmax-opt.bmin)),lean=r()<.5?-1:1,by=H-opt.base;
+    for(var j=0;j<bh;j++){var off=Math.floor(j*j/(bh*2.2))*lean;set(bx+off,by-j);if(j<bh*0.6)set(bx+off+1,by-j);}
+  }
+  for(var y=H-opt.base;y<H;y++)for(var x=0;x<W;x++)fill[y*W+x]=1;
+  for(y=0;y<H;y++)for(x=0;x<W;x++){
+    if(!fill[y*W+x])continue;
+    var top=y===0||!fill[(y-1)*W+x];
+    g.fillStyle=top?opt.hi:((x*7+y*3)%11===0?opt.hi:opt.col);
+    if(y>=H-opt.base)g.fillStyle=opt.ground;
+    if(y===H-opt.base&&!top)g.fillStyle=opt.hi;
+    g.fillRect(x,y,1,1);
+  }
+  return c.toDataURL();
+}
+var layers=[
+ {cells:96,h:36,base:3,n:11,rmin:7,rmax:12,blades:45,bmin:16,bmax:32,seed:11,col:"#66997B",hi:"#A4CA8B",ground:"#66997B",t:80,s:5,sd:0,amp:2},
+ {cells:96,h:30,base:3,n:13,rmin:6,rmax:10,blades:55,bmin:14,bmax:26,seed:23,col:"#4D7F63",hi:"#85B181",ground:"#4D7F63",t:42,s:4,sd:1.3,amp:3.5},
+ {cells:96,h:24,base:3,n:15,rmin:5,rmax:8,blades:65,bmin:10,bmax:20,seed:37,col:"#2F5C45",hi:"#66997B",ground:"#47232C",t:20,s:3,sd:2.1,amp:5}
+];
+layers.forEach(function(o){
+  var d=document.createElement("div"),tile=o.cells*PX;
+  d.className="layer";
+  d.style.cssText="height:"+(o.h*PX)+"px;background-image:url("+bush(o)+");background-size:"+tile+"px "+(o.h*PX)+"px;--tile:"+tile+"px;--amp:"+o.amp+"deg;animation-duration:"+o.t+"s,"+o.s+"s;animation-delay:0s,-"+o.sd+"s";
+  scene.appendChild(d);
+});
+</script>
+</body>
+</html>
