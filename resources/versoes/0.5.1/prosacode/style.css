@@ -1,0 +1,146 @@
+/* Visual neutro: cores herdadas do tema padrão do JavaFX.
+   A quebra dos cards e o crescimento dos campos ficam em TelaLivraria.java. */
+.pagina, .sala-prosa {
+    -fx-padding: 16px;
+}
+.titulo {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+.card-produto {
+    -fx-padding: 12px;
+    -fx-border-color: -fx-box-border;
+    -fx-border-radius: 4px;
+}
+.rolagem-pagina {
+    -fx-padding: 0;
+}
+
+.tag-vendedor {
+    -fx-font-weight: bold;
+    -fx-padding: 3px 6px;
+    -fx-border-color: -fx-box-border;
+    -fx-border-radius: 4px;
+}
+
+/* Tema das referências Prosa Code: pixel art, bordas quadradas e capas. */
+.root {
+    -prosa-tinta: #27081d;
+    -prosa-vinho: #47232c;
+    -prosa-musgo: #66997b;
+    -prosa-verde: #a4ca8b;
+    -prosa-claro: #d2e7aa;
+}
+.pixel-acesso, .pixel-mercado, .pixel-comunidade { -fx-background-color: white; }
+.pixel-acesso > .viewport, .pixel-mercado > .viewport { -fx-background-color: transparent; }
+.pixel-cenario {
+    -fx-background-color: -prosa-verde;
+    -fx-background-image: url("visual/campo.png");
+    -fx-background-size: cover;
+    -fx-background-position: center bottom;
+}
+.pixel-marca-grande .label, .pixel-marca .label, .pixel-frase,
+.pixel-login .titulo, .pixel-vitrine .titulo, .pixel-comunidade .titulo,
+.pixel-capa-titulo, .pixel-preco { -fx-font-family: "Press Start 2P"; }
+.pixel-marca-grande .label { -fx-font-size: 36px; }
+.pixel-marca .label { -fx-font-size: 19px; }
+.pixel-prosa { -fx-text-fill: white; -fx-effect: dropshadow(gaussian, #27081d, 0, 1, 3, 4); }
+.pixel-code { -fx-text-fill: -prosa-vinho; -fx-effect: dropshadow(gaussian, white, 0, 1, 3, 4); }
+.pixel-frase { -fx-font-size: 10px; -fx-line-spacing: 5px; -fx-text-alignment: center; -fx-text-fill: -prosa-tinta; }
+.pixel-login, .pixel-vitrine .card-produto {
+    -fx-background-color: white;
+    -fx-border-color: -prosa-tinta;
+    -fx-border-width: 3px;
+    -fx-border-radius: 0;
+    -fx-effect: dropshadow(gaussian, #66997b, 0, 1, 5, 5);
+}
+.pixel-login { -fx-padding: 14px; }
+.pixel-login .titulo, .pixel-vitrine .titulo, .pixel-comunidade .titulo { -fx-font-size: 11px; -fx-line-spacing: 4px; }
+.pixel-login .tab-header-background, .pixel-comunidade .tab-header-background { -fx-background-color: -prosa-claro; }
+.pixel-login .tab, .pixel-comunidade .tab { -fx-background-color: -prosa-verde; }
+.pixel-login .tab:selected, .pixel-comunidade .tab:selected { -fx-background-color: white; }
+.pixel-acesso .button, .pixel-vitrine .button, .pixel-vitrine .toggle-button, .pixel-comunidade .button {
+    -fx-background-color: white; -fx-background-radius: 0; -fx-border-color: -prosa-tinta;
+    -fx-border-width: 2px; -fx-text-fill: -prosa-tinta; -fx-padding: 7px 9px; -fx-cursor: hand;
+}
+.pixel-acesso .button { -fx-font-family: "Press Start 2P"; -fx-font-size: 8px; -fx-padding: 10px 7px; }
+.pixel-acesso .pixel-destaque, .pixel-vitrine .pixel-destaque { -fx-background-color: -prosa-verde; }
+.pixel-acesso .button:hover, .pixel-vitrine .button:hover, .pixel-vitrine .toggle-button:selected,
+.pixel-comunidade .button:hover { -fx-background-color: -prosa-claro; }
+.pixel-acesso .button:focused, .pixel-vitrine .button:focused, .pixel-vitrine .toggle-button:focused,
+.pixel-comunidade .button:focused { -fx-border-color: #386449; }
+.pixel-acesso .text-field, .pixel-vitrine .text-field, .pixel-comunidade .text-field {
+    -fx-background-color: white; -fx-background-radius: 0; -fx-border-color: -prosa-tinta;
+    -fx-border-width: 2px; -fx-padding: 7px;
+}
+.pixel-acesso .text-field:focused, .pixel-vitrine .text-field:focused, .pixel-comunidade .text-field:focused { -fx-border-color: #386449; }
+.pixel-cabecalho { -fx-background-color: white; -fx-padding: 4px 0 12px; -fx-border-color: -prosa-tinta; -fx-border-width: 0 0 3px 0; }
+.pixel-vitrine .titled-pane > .title { -fx-background-color: -prosa-claro; -fx-background-radius: 0; -fx-border-color: -prosa-tinta; -fx-border-width: 2px; }
+.pixel-vitrine .card-produto { -fx-padding: 9px; }
+.pixel-capa { -fx-background-color: -prosa-claro; -fx-padding: 15px 8px; -fx-border-color: -prosa-tinta; -fx-border-width: 0 0 2px 8px; -fx-min-height: 115px; }
+.pixel-capa.capa-1 { -fx-background-color: #a4ca8b; }
+.pixel-capa.capa-2 { -fx-background-color: #b6c9aa; }
+.pixel-capa.capa-3 { -fx-background-color: #e0cba3; }
+.pixel-capa-titulo { -fx-font-size: 10px; -fx-text-alignment: center; -fx-line-spacing: 4px; }
+.pixel-selo { -fx-background-color: -prosa-claro; -fx-border-color: -prosa-tinta; -fx-padding: 2px 5px; }
+.pixel-preco { -fx-font-size: 9px; -fx-text-fill: -prosa-vinho; }
+
+/* Prosa Discorde — trilho verde, contatos vinho e histórico em verde-claro. */
+.pixel-comunidade { -discord-fundo: white; -discord-tinta: #27081d; -discord-papel: #d2e7aa; -discord-proprio: #a4ca8b; -fx-background-color: -discord-fundo; }
+.pixel-comunidade.discord-escuro { -discord-fundo: #160510; -discord-tinta: #d2e7aa; -discord-papel: #27081d; -discord-proprio: #47232c; }
+.discord-topo { -fx-padding: 10px 12px; -fx-border-color: -discord-tinta; -fx-border-width: 0 0 4px 0; -fx-background-color: -discord-fundo; }
+.discord-titulo, .discord-mini, .discord-icone, .discord-vazio { -fx-font-family: "Press Start 2P"; -fx-text-fill: -discord-tinta; -fx-font-size: 9px; -fx-line-spacing: 4px; }
+.discord-barra, .discord-barra > .viewport { -fx-background-color: #a4ca8b; }
+.discord-barra { -fx-border-color: #27081d; -fx-border-width: 0 4px 0 0; }
+.discord-trilho { -fx-padding: 12px 3px; }
+.discord-trilho .discord-mini { -fx-font-size: 7px; -fx-text-fill: #27081d; }
+.pixel-comunidade .discord-icone { -fx-pref-width: 45px; -fx-pref-height: 45px; -fx-background-color: #d2e7aa; -fx-border-width: 3px; -fx-padding: 0; }
+.discord-pessoas { -fx-padding: 12px 8px; -fx-background-color: #47232c; -fx-border-color: #27081d; -fx-border-width: 0 4px 0 0; }
+.discord-pessoas .discord-titulo { -fx-text-fill: #d2e7aa; }
+.discord-lista, .discord-lista .list-cell { -fx-background-color: #47232c; -fx-text-fill: white; }
+.discord-lista .list-cell:filled:hover, .discord-lista .list-cell:filled:selected { -fx-background-color: #27081d; }
+.discord-conversa { -fx-padding: 10px; -fx-background-color: -discord-fundo; }
+.discord-conversa .titulo, .discord-conversa .label, .discord-aviso { -fx-text-fill: -discord-tinta; }
+.discord-mensagens, .discord-mensagens .list-cell { -fx-background-color: -discord-papel; }
+.discord-mensagens .list-cell { -fx-padding: 7px; }
+.discord-mensagens .discord-vazio { -fx-text-fill: -discord-tinta; }
+.discord-balao, .discord-balao-meu { -fx-background-color: -discord-fundo; -fx-padding: 9px; -fx-border-color: -discord-tinta; -fx-border-width: 3px; -fx-effect: dropshadow(gaussian, #66997b, 0, 1, 3, 3); }
+.discord-balao-meu { -fx-background-color: -discord-proprio; }
+.discord-aviso { -fx-padding: 3px 9px; }
+
+.discord-avatar { -fx-min-width: 33px; -fx-min-height: 33px; -fx-alignment: center; -fx-background-color: #a4ca8b; -fx-border-color: #d2e7aa; -fx-border-width: 2px; -fx-font-size: 8px; -fx-font-family: "Press Start 2P"; -fx-text-fill: #27081d; }
+.discord-contato { -fx-text-fill: white; }
+
+/* Marketplace do comprador, portado de Prosa Code – Comprador.html. */
+.comprador-html { -html-fundo: white; -html-tinta: #27081d; -html-verde: #a4ca8b; -html-papel: #d2e7aa; -fx-background-color: -html-fundo; }
+.comprador-html:escuro { -html-fundo: #160510; -html-tinta: #d2e7aa; -html-verde: #47232c; -html-papel: #27081d; }
+.comprador-html .label { -fx-text-fill: -html-tinta; }
+.comprador-html .button, .comprador-html .toggle-button { -fx-background-color: -html-fundo; -fx-text-fill: -html-tinta; -fx-border-color: -html-tinta; -fx-border-width: 3px; -fx-effect: dropshadow(gaussian,#66997b,0,1,3,3); }
+.comprador-html .button:hover, .comprador-html .toggle-button:selected, .comprador-html .pixel-destaque { -fx-background-color: -html-verde; }
+.comprador-html .button:pressed, .comprador-html .toggle-button:pressed { -fx-effect: null; }
+.comprador-html .button:focused, .comprador-html .toggle-button:focused { -fx-border-color: #66997b; }
+.html-pixel { -fx-fill: -html-tinta; }
+.html-topo { -fx-padding: 12px; -fx-background-color: -html-fundo; -fx-border-color: -html-tinta; -fx-border-width: 0 0 4px 0; }
+.html-busca { -fx-padding: 4px 7px; -fx-border-color: -html-tinta; -fx-border-width: 3px; -fx-background-color: -html-fundo; }
+.comprador-html .html-busca .text-field { -fx-background-color: -html-fundo; -fx-text-fill: -html-tinta; -fx-border-width: 0; }
+.html-busca:focus-within { -fx-border-color: #66997b; }
+.html-rolagem, .comprador-html .scroll-pane, .comprador-html .scroll-pane > .viewport { -fx-background-color: -html-fundo; }
+.html-vitrine { -fx-padding: 20px 22px 24px; }
+.html-card { -fx-border-color: -html-tinta; -fx-border-width: 4px; -fx-background-color: -html-fundo; -fx-effect: dropshadow(gaussian,#66997b,0,1,5,5); }
+.html-info { -fx-padding: 12px; }
+.html-capa { -fx-background-color: #66997b; }
+.html-capa-1 { -fx-background-color: #a4ca8b; }
+.html-capa-2 { -fx-background-color: #d2e7aa; }
+.html-capa-3 { -fx-background-color: #47232c; }
+.comprador-html .html-capa .label { -fx-text-fill: #27081d; }
+.comprador-html .html-capa-3 .label { -fx-text-fill: white; }
+.html-esgotado { -fx-opacity: .72; }
+.comprador-html .html-badge, .comprador-html .html-toast { -fx-background-color: -html-tinta; -fx-text-fill: -html-fundo; -fx-padding: 4px 6px; }
+.comprador-html .html-toast { -fx-font-family: "Press Start 2P"; -fx-font-size: 9px; -fx-padding: 12px; }
+.html-avatar { -fx-background-color: -html-verde; -fx-padding: 5px 7px; -fx-font-family: "Press Start 2P"; -fx-font-size: 9px; }
+.comprador-html .pixel-selo { -fx-background-color: -html-papel; }
+.html-cortina { -fx-background-color: rgba(39,8,29,.55); }
+.html-gaveta { -fx-background-color: -html-fundo; -fx-border-color: -html-tinta; -fx-border-width: 0 0 0 4px; }
+.html-lamp { -fx-padding: 0 2px 4px; }
+.html-corrente { -fx-background-color: -html-tinta; }
+.comprador-html .html-puxar { -fx-min-width: 16px; -fx-min-height: 18px; -fx-padding: 0; -fx-background-color: -html-verde; -fx-cursor: hand; }
